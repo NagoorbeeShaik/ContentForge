@@ -1,91 +1,89 @@
-# ContentForge: Prompt-Powered Content Generator
+# ContentForge
 
-## Project Description
-ContentForge is an AI-powered terminal application that generates
-Instagram captions using Python and the Groq LLM API.
+## Prompt-Powered Content Generator
 
-This project is developed as part of Week 1 of the SkillMe
-Generative AI Internship.
+### Week 1 - Task 1: Your First LLM API Call
+
+ContentForge is an AI-powered CLI application built using Python and the Groq API.
+
+## Project Objective
+
+Generate three short Instagram captions based on a user-entered topic.
 
 ## Features
-- Generates 3 Instagram captions for a given topic.
-- Supports three tones: Funny, Professional and Casual.
-- Generates captions with emojis and hashtags.
-- Handles API and network errors.
-- Validates empty topic input.
-- Supports continuous caption generation.
-- Type "quit" to exit the application.
-- Uses a .env file to store the API key securely.
+
+- AI-powered caption generation
+- Three caption options
+- Emoji and hashtag support
+- API error handling
+- Secure API key management
+- Quit option
 
 ## Technologies Used
+
 - Python
 - Groq API
-- GPT-OSS-20B
-- python-dotenv
+- Llama 3.3 70B
+- Python Dotenv
+- Git and GitHub
 
 ## Project Structure
+
+```text
 ContentForge/
-- main.py
-- requirements.txt
-- README.md
-- .gitignore
-- .env (local only, not uploaded to GitHub)
+├── main.py
+├── requirements.txt
+├── .env
+├── .gitignore
+└── README.md
+```
 
 ## Installation
 
-### 1. Clone the Repository
-Download or clone the project from GitHub.
+### Step 1: Install dependencies
 
-### 2. Install Dependencies
-Run the following command in the terminal:
+```bash
+python -m pip install -r requirements.txt
+```
 
-    py -m pip install -r requirements.txt
+### Step 2: Configure API key
 
-### 3. Get a Groq API Key
-- Visit https://console.groq.com/
-- Create an account.
-- Generate an API key.
+Create a `.env` file and add:
 
-### 4. Configure Environment Variables
-Create a .env file in the project folder.
+```env
+GROQ_API_KEY=your_api_key
+```
 
-Add your API key:
+### Step 3: Run the application
 
-    GROQ_API_KEY=your_api_key
-
-### 5. Run the Application
-
-    py main.py
-
-## Sample Input
-Topic: Python
-Tone: Funny
+```bash
+python main.py
+```
 
 ## Sample Output
-The application generates three creative Instagram captions
-with relevant emojis and hashtags.
 
-## Error Handling
-The application displays a friendly message when an API
-request fails or the internet connection is unavailable.
+```text
+Enter a topic: Friendship
+
+Caption 1: Friends make life beautiful!
+Caption 2: Memories with my favorite people.
+Caption 3: Good vibes and great friendships!
+```
 
 ## Security
-- Never share your API key publicly.
-- Never upload the .env file to GitHub.
-- The .gitignore file excludes sensitive environment files.
+
+The API key is stored in the `.env` file. The `.env` file must be excluded using `.gitignore`.
 
 ## Learning Outcomes
-- Learned how to make LLM API calls using Python.
-- Learned secure API key management.
-- Learned prompt engineering.
-- Learned exception handling.
-- Built an interactive CLI application.
+
+- Making an LLM API call
+- Writing effective prompts
+- Handling API errors
+- Managing environment variables
 
 ## Internship Details
-- Program: Generative AI Internship
-- Organization: SkillMe
-- Week: 1
-- Task: Your First LLM API Call
 
-## Project Status
-Caption generation implemented and tested.
+- Internship: SkillMe Generative AI Internship
+- Project: ContentForge
+- Week: 1
+- Task: 1
