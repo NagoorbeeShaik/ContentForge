@@ -1,59 +1,129 @@
-from groq import Groq
-from dotenv import load_dotenv
 import os
-import time
+import json
+import urllib.request
+import urllib.error
+
+from dotenv import load_dotenv
+from history import ContentHistory
+import prompts
 
 load_dotenv()
 
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+API_KEY = os.getenv("GROQ_API_KEY")
+MODEL = "openai/gpt-oss-120b"
+
+history = ContentHistory()
 
 
-def generate_caption(topic, tone="casual"):
+def generate(prompt):
+    url = "https://api.groq.com/openai/v1/chat/completions"
+
+    data = {
+        "model": MODEL,
+        "messages": [
+            {"role": "system", "content": prompts.SYSTEM_PROMPT},
+            {"role": "user", "content": prompt}
+        ],
+        "temperature": 0.7
+    }
+
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(data).encode("utf-8"),
+        headers={
+    "Authorization": "Bearer " + API_KEY,
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "User-Agent": "ContentForge/1.0"
+}
+            
+        
+    )
+
     try:
-        response = client.chat.completions.create(
-            model="openai/gpt-oss-20b",
-            messages=[
-                {
-                    "role": "system",
-                    "content": "You are a social media caption generator."
-                },
-                {
-                    "role": "user",
-                    "content": (
-                        f"Write 3 short, unique Instagram captions "
-                        f"about {topic} in a {tone} tone. "
-                        "Include emojis and relevant hashtags."
-                    )
-                }
-            ]
-        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            result = json.loads(response.read().decode("utf-8"))
+            return result["choices"][0]["message"]["content"]
 
-        return response.choices[0].message.content
+    except urllib.error.HTTPError as e:
+        print("API error:", e.code)
+        print(e.read().decode("utf-8"))
 
-    except Exception:
-        return "Unable to generate captions. Check your API key or internet connection."
+    except urllib.error.URLError:
+        print("Network error. Check your internet.")
+
+    except Exception as e:
+        print("Error:", e)
+
+    return None
 
 
-print("===== ContentForge AI =====")
-print("Type quit to exit.")
+def main():
+    if not API_KEY:
+        print("GROQ_API_KEY missing in .env")
+        return
 
-while True:
-    topic = input("\nEnter your topic: ").strip()
+    last_request = None
 
-    if topic.lower() == "quit":
-        print("Thank you for using ContentForge AI!")
-        break
+    while True:
+        print("\n===== CONTENTFORGE =====")
+        print("1. Caption")
+        print("2. Tweet")
+        print("3. Blog Outline")
+        print("4. View History")
+        print("5. Quit")
+        print("6. Regenerate")
 
-    if not topic:
-        print("Please enter a valid topic.")
-        continue
+        choice = input("Enter choice: ").strip()
 
-    tone = input("Enter tone (funny/professional/casual): ").strip()
+        if choice == "5":
+            history.save()
+            print("History saved. Goodbye!")
+            break
 
-    if tone not in ["funny", "professional", "casual"]:
-        tone = "casual"
+        if choice == "4":
+            history.view()
+            continue
 
-    print("\n===== Generated Captions =====\n")
-    print(generate_caption(topic, tone))
+        if choice == "6":
+            if not last_request:
+                print("Generate content first.")
+                continue
 
-    time.sleep(1)
+            kind, topic, tone, prompt = last_request
+            prompt += "\nMake it shorter and use different wording."
+
+        elif choice in ["1", "2", "3"]:
+            topic = input("Enter topic: ").strip()
+            tone = ""
+
+            if choice == "1":
+                kind = "Caption"
+                tone = input("Enter tone: ").strip()
+                prompt = prompts.caption(topic, tone)
+
+            elif choice == "2":
+                kind = "Tweet"
+                prompt = prompts.tweet(topic)
+
+            else:
+                kind = "Blog Outline"
+                prompt = prompts.blog_outline(topic)
+
+        else:
+            print("Invalid choice.")
+            continue
+
+        output = generate(prompt)
+
+        if output:
+            print("\nGenerated", kind)
+            print(output)
+
+            history.add(kind, topic, output, tone)
+            history.save()
+
+            last_request = (kind, topic, tone, prompt)
+
+if __name__ == "__main__":
+    main()
